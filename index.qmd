@@ -1,5 +1,8 @@
 ---
 pagetitle: "Open EP Mapping Lab — Cardiac EP Mapping (Open EP Engineering)"
+# The title above already starts with the site name, so turn off the " – Open EP Mapping Lab" that Quarto
+# adds to every tab title; otherwise the name shows twice in the tab and in search results.
+title-prefix: ""
 description: "Open EP Mapping Lab (openepengineering.org): a free, open course on cardiac electroanatomic mapping systems, electrograms, localization, and AI in EP."
 image: assets/logo/og-card.png
 image-alt: "Open EP Mapping Lab — a free, open course on cardiac electroanatomic mapping systems"

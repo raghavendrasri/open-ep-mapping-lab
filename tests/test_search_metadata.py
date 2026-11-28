@@ -145,3 +145,33 @@ def test_search_titles_lead_with_the_topic():
         code, topic = fm["title"].split(" · ", 1)
         assert re.fullmatch(r"m\d\d", code), f.name
         assert fm["pagetitle"] == topic, f"{f.name}: pagetitle should be {topic!r}"
+
+
+def tab_title(path):
+    """The browser-tab title Quarto builds: `pagetitle` or `title`, plus " – <site title>" unless title-prefix is ""."""
+    fm = front_matter(path) or {}
+    own = fm.get("pagetitle") or fm.get("title")
+    if own is None:
+        return None
+    return own if fm.get("title-prefix") == "" else f"{own} – {CFG['website']['title']}"
+
+
+def test_site_name_appears_once_in_every_tab_title():
+    """Added 2026-11-28: the home page and the welcome post showed "Open EP Mapping Lab" twice in the tab
+    and in search results. Every tab title should carry the site name exactly once."""
+    name = CFG["website"]["title"]
+    pages = []
+    for rel in CFG["project"]["render"]:
+        pages += sorted(ROOT.glob(rel)) if "*" in rel else [ROOT / rel]
+    pages += sorted((ROOT / "modules").glob("m*.qmd"))
+    checked = 0
+    for p in pages:
+        if p.suffix != ".qmd" or not p.exists():
+            continue
+        t = tab_title(p)
+        if t is None:
+            continue
+        assert t.count(name) == 1, f"{p.relative_to(ROOT)}: tab title {t!r} has the site name {t.count(name)} times"
+        checked += 1
+    assert checked > 60
+    assert tab_title(ROOT / "index.qmd").startswith(name)
