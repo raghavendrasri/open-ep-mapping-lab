@@ -1,5 +1,5 @@
 ---
-title: "Welcome to the Open EP Mapping Lab blog"
+title: "Welcome to the blog"
 description: "What this blog will cover, how often new posts appear, and how to follow along or suggest a topic."
 date: 2026-11-28
 categories: [Course news]
