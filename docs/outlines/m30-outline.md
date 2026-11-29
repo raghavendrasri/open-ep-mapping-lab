@@ -171,5 +171,7 @@ eq-m30-eikonal · eq-m30-idw · eq-m30-cv-plane · eq-m30-errors
    reaction–diffusion option for realistic electrograms near scar?
 3. **3D in the browser:** d1 in 3D needs three.js vendored in `vendor/` (MIT, pinned). Approve, or
    start with an unfolded 2D atrium?
+   **Answered 2026-11-29:** 3D with three.js, inside m30 and on its own Sandbox page. Plan in
+   `docs/outlines/m30-sandbox-spec.md`.
 4. **Geometry:** a simplified analytic atrium (sphere with vein openings) we generate ourselves, or a
    real geometry from OpenEP's example data if its license allows?
