@@ -1,12 +1,35 @@
 # m30 sandbox spec · "Map it yourself" (demo m30-d1) and the Sandbox page
 
-Stage 3 plan (demos), written before any code. Status: **draft, awaiting author review.**
+Stage 3 plan (demos). Status: **go-ahead from the author on 2026-11-30.** The answers to the questions in
+§10 are my recommended defaults; the author can change any of them at a stage review.
 
 Author decisions so far (2026-11-29):
 - The sandbox is m30's planned demo m30-d1. This is not a new module, so the curriculum does not change.
 - It is 3D from the start, using three.js vendored in `vendor/`. This answers outline question 3.
 - It appears in two places: inside m30, and on its own full-screen page linked from the home page.
 - This spec comes first; no code is written until it is approved.
+- 2026-11-30: after trying the prototype, the author said to go ahead.
+
+## 0. What the prototype showed (2026-11-29)
+
+A private prototype page (not in the repo) ran the whole loop: a 3D atrium, hidden truth, clicking for
+points, electrograms, maps, Reveal and the challenges. Findings that change this spec:
+
+- **Speed.** It loads in under a second, and a point takes about 50 ms in headless Chromium with software
+  WebGL. The hidden truth takes milliseconds to compute in the browser, so the cases are **computed in
+  the browser** from a seed, not shipped as a data file. That gives any number of layouts, and no data
+  budget is needed. A Python reference (`epml/atrium.py`) defines the same meshes and cases; tests check
+  that the browser reproduces them.
+- **Interpolation power.** With p = 2, far points blur the whole map on a closed surface. p = 3 about
+  halved the LAT error (4.6 → 2.5 ms with 150 points in one case). The default is now 3.
+- **Scar challenge.** Even careful mapping only reached a Dice overlap of 0.5–0.65: scar edges read high
+  because of the far field from nearby tissue and the interpolation. The pass mark is now 0.5, with a
+  60-point budget, and the feedback explains the edge effect.
+- **Display.** The inside of the atrium is drawn dark, so openings read as holes. Reveal turns the view
+  to face the hidden feature.
+- **Breathing.** m30 writes breathing as $A\sin(2\pi t/T_{\text{resp}})$ about the mean position.
+  Shechter 2004 reports a 4.9 mm caudal shift on inspiration, which is a peak-to-peak excursion, so
+  $A = 2.45$ mm. The slider shows the excursion.
 
 Demos m30-d2 ("How many points?") and m30-d3 ("Same tissue, different voltage") stay as the outline
 plans them: 2D canvas, precomputed curves.
@@ -50,11 +73,11 @@ The reader can rotate, zoom and reset the view.
 | --- | --- | --- | --- |
 | Case | 4 cases + free mapping | Find the source | — |
 | Mean position error | 0–3 mm | 0.73 mm | Magnetic system in vivo [gepstein1997]. Preset "impedance" 2 mm [wittkampf1999] |
-| Breathing displacement | 0–10 mm | 4.9 mm, along the caudal axis | Mean caudal motion on inspiration [shechter2004] |
+| Breathing excursion (peak to peak) | 0–10 mm | 4.9 mm, along the caudal axis ($A$ = half of it) | Mean caudal motion on inspiration [shechter2004] |
 | Catheter orientation | random / along the wavefront / across it | random | Shows the m23 effect [anter2016; takigawa2018] |
 | Annotation rule | unipolar steepest downstroke / bipolar peak | unipolar | m22 equations |
-| Interpolation power $p$ | 1–4 | 2 | Design default (eq-m30-idw) |
-| Voltage cutoff | 0.1–1.0 mV | none until approved (see §5) | Marks at 0.2, 0.27 and 0.45 mV [kapa2014] |
+| Interpolation power $p$ | 1–4 | 3 | Design default (eq-m30-idw); p = 2 blurs the map (§0) |
+| Voltage cutoff | 0.1–1.0 mV | 0.27 mV, one of the marks (§5) | Marks at 0.2, 0.27 and 0.45 mV [kapa2014] |
 | Auto-acquire | 10 / 50 / 100 random points, seeded | — | For quick play, testing and screen-reader users |
 
 The mean position error is converted to a per-axis spread with $\sigma = \bar e / (2\sqrt{2/\pi})$,
@@ -95,19 +118,26 @@ far-field rule on scar. Both get numeric tests (§7).
 ## 4. Geometry and cases
 
 **Geometry.** We generate our own simplified left atrium in code, in line with the 2026-11-04
-decision to use our own geometry:
-- an ellipsoidal body with four pulmonary-vein openings, the mitral opening and an appendage bump;
-- about 4,000–8,000 vertices.
+decision to use our own geometry: an ellipsoidal body with four pulmonary-vein openings, the mitral
+opening and an appendage bump, from a subdivided icosphere (about 10,000 vertices).
 
-Body size and ostium diameters need sources and are `TODO(source)` until found. A real public
-geometry is an alternative (open question 1).
+- **Size:** the body's volume is 59.8 mL and its anteroposterior diameter 30.4 mm, the means in
+  healthy controls on cardiac CT [taina2015]. The abstract does not say which diameter was measured;
+  anteroposterior is assumed until the full text is read. The left-right to superior-inferior ratio
+  is `TODO(source)`.
+- **Vein openings:** circles with the area of the mean oblong ostium, 17.0 × 10.5 mm on MR
+  angiography [mlcochova2005], so 13.4 mm across. Their positions around the posterior wall use the
+  entry angles in [mansour2004] (32°, 131°, 206° and 329°), read as angles in the posterior view; this
+  reading must be confirmed from the full text.
+- **Still `TODO(source)`:** the mitral opening size, the appendage bump, and how far the veins sit
+  from the posterior pole.
 
 **Cases** (each one precomputed: mesh, tissue labels, true LAT at every vertex):
 
 | Case | Hidden truth | Challenge (Sandbox page) | Pass rule (a game rule, not a clinical criterion) |
 | --- | --- | --- | --- |
 | Find the source | Focal spread from a random site | Find the earliest site | Your earliest mapped site is within 10 mm of the true source |
-| Map the scar | Focal spread around a scar patch | Outline the scar | Overlap (Dice) of your below-cutoff area with the true scar ≥ 0.7 |
+| Map the scar | Focal spread around a scar patch | Outline the scar (60-point budget) | Overlap (Dice) of your below-cutoff area with the true scar ≥ 0.5 |
 | Catch the slow zone | A 0.6 m/s zone in 1.0 m/s tissue [heil2023] | Find it with a point budget | Velocity arrows inside the zone read < 0.8 m/s |
 | Line of block | A line the wave must go around | Explore (score only) | — |
 | Free mapping | Any case | — | — |
@@ -116,9 +146,11 @@ For scale, the page notes that published left atrial maps used about 141 ± 12 p
 (contact mapping in sinus rhythm) [kapa2014], and 228.5 ± 95.6 points point-by-point versus
 923.0 ± 382.6 with a multielectrode catheter [liang2017].
 
-**Data size.** `tools/make_m30_d1.py` writes `demos/m30-d1-data.json`, with numbers packed as
-base64 Float32 and Uint32 arrays. The target is ≤ 2 MB for all cases (CLAUDE.md §4). A test checks
-that the stored truths match a fresh run of `epml/mapping.py`.
+**No data file.** Cases are built in the browser from a case kind and a seed (§0). The Python
+reference `labs/python/epml/atrium.py` builds the same mesh and cases with the same random-number
+generator; tests check that the browser matches it. Scar and slow zones are placed by straight-line
+distance, so the layout does not depend on the solver. The zone sizes (10 and 12 mm) are game
+choices.
 
 ## 5. Voltage scale and cutoff
 
@@ -181,8 +213,7 @@ the same map. This is needed for tests and for shared challenge results.
 | `vendor/three/` | three.js **0.187.0** (MIT, current npm release, checked 2026-11-29): `three.module.js`, `three.core.js`, `addons/controls/OrbitControls.js`, `LICENSE` and a README with version and SHA-256 sums |
 | `demos/m30-common.js` | Engine: surface distances, projection, IDW, velocity, scoring, electrograms, seeded RNG |
 | `demos/m30-d1-map-it-yourself.js` | 3D view and controls |
-| `demos/m30-d1-data.json` | Precomputed cases |
-| `tools/make_m30_d1.py` | Builds the geometry and cases from `epml/mapping.py` |
+| `labs/python/epml/atrium.py` | Python reference for the geometry and cases (stage 1) |
 | `modules/m30-capstone-mini-mapping-system.qmd` | Demo block with badge and Assumptions |
 | `sandbox/index.qmd` | Full-screen page: the same demo, the challenges, "how this works" links to m16–m26 and an education-only notice |
 | `index.qmd` | A "Try the mapping sandbox" link |
@@ -213,10 +244,23 @@ New, checked on PubMed (to be added to `references.bib` when first used):
 These two close two "still to source" items in the m30 outline: atrial voltage thresholds and
 typical point counts.
 
-Still `TODO(source)`: left atrial body dimensions and pulmonary-vein ostium diameters for the
-simplified geometry.
+Added 2026-11-30 for the geometry (PubMed; abstracts read):
 
-## 10. Questions for the author
+| Key | Source | Used for |
+| --- | --- | --- |
+| taina2015 | Taina M, Rissanen V, Hedman M, et al. Diagnostic performance of left atrial diameter measurement in computed tomography to detect increased left atrial volume. In Vivo 2015;29(4):487–491. PMID 26130793 | Atrium volume and diameter |
+| mlcochova2005 | Mlčochová H, Tintěra J, Porod V, et al. Magnetic resonance angiography of pulmonary veins: implications for catheter ablation of atrial fibrillation. Pacing Clin Electrophysiol 2005;28(10):1073–1080. DOI 10.1111/j.1540-8159.2005.00228.x, PMID 16221266 | Vein opening size |
+| mansour2004 | Mansour M, Holmvang G, Sosnovik D, et al. Assessment of pulmonary vein anatomic variability by magnetic resonance imaging: implications for catheter ablation techniques for atrial fibrillation. J Cardiovasc Electrophysiol 2004;15(4):387–393. DOI 10.1046/j.1540-8167.2004.03515.x, PMID 15089984 | Vein positions |
+
+Still `TODO(source)`: the body's left-right to superior-inferior ratio, the mitral opening, the appendage
+bump and the veins' distance from the posterior pole.
+
+## 10. Questions for the author, with the defaults taken on 2026-11-30
+
+Defaults: (1) our own simplified atrium; (2) a home-page link and an entry in the More menu;
+(3) pass rules 10 mm, Dice 0.5 and < 0.8 m/s; (4) the §5 calibration, with the cutoff starting at
+0.27 mV; (5) the official unminified three.js files. The original questions:
+
 
 1. **Geometry:** our own simplified atrium (recommended; no license questions), or a real public
    geometry, such as OpenEP example data or a published shape atlas, if its license allows?
@@ -230,7 +274,8 @@ simplified geometry.
 
 ## 11. Build order after approval (stop for review after each)
 
-1. Geometry, cases, data file and Python tests.
-2. Engine (`m30-common.js`) and JS-against-Python tests.
+1. Geometry and cases: the Python reference `epml/atrium.py` and its tests.
+2. Engine (`m30-common.js`, including the browser copy of the geometry and cases) and JS-against-Python
+   tests.
 3. 3D demo in m30, with accessibility and Playwright tests.
 4. The Sandbox page with challenges, and the home-page link.
