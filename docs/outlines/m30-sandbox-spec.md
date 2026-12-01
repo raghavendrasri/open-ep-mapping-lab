@@ -59,6 +59,24 @@ The sandbox only maps. It has no ablation, lesion or treatment tools (CLAUDE.md 
 
 The reader can rotate, zoom and reset the view.
 
+**View presets and names** (added 2026-12-01 at the author's request; tried in the prototype):
+- **Presets:** AP, RAO 30°, LAO 45°, left lateral (LL), right lateral (RL), PA, superior and inferior.
+- **Naming rule:** views are named as in fluoroscopy, by where the detector sits. AP means it faces the
+  chest, LAO that it is over the left side of the chest, RAO over the right [us6049732]. That patent lists
+  RAO 30 or 45, AP and LAO 30 or 45 as the frequently used views, which gives the RAO 30° and LAO 45°
+  presets. The angle from AP is a suffix (RAO30), and views a C-arm cannot reach are allowed as virtual
+  views [us6625482]. So past 90° the names continue (LAO 120°) up to PA at 180°.
+- **Tilt:** cranial is toward the head and caudal toward the feet. This naming needs a source;
+  `TODO(source)`.
+- **Live name:** the current view's name updates as the reader rotates, for example "LAO 21° ·
+  Cranial 14°". The matching preset button is highlighted.
+- **Orientation figure:** a small human figure in the corner turns with the view.
+  - Front cues: face with eyes and nose, feet pointing forward, and a red heart on the chest, left of
+    the midline.
+  - Back cue: dark hair at the back of the head.
+  - "L" and "R" mark the patient's sides.
+  - It is our own drawing (CLAUDE.md §4: no vendor screenshots or icons).
+
 **Side panel.**
 - **Electrogram of the last point:** unipolar and bipolar traces, with the annotation marker
   (canvas, existing `plot.js`).
@@ -174,7 +192,9 @@ before any value appears in course text. No default cutoff is set until the auth
 surface to take a point. A drag does not count as a click.
 
 **Keyboard.** Tab to the view. Arrow keys rotate, + and − zoom, Enter takes a point under the
-crosshair, R resets the view. Every control is a native input.
+crosshair, R resets the view. Every control is a native input. After a preset or a keyboard rotation, the
+live region announces the view name (for example "View: LAO 21°, Cranial 14°"), and the view's label
+includes it.
 
 **Screen readers.**
 - A live region announces each point, for example "Point 12: activation −34 ms, voltage 1.2 mV,
@@ -252,7 +272,14 @@ Added 2026-11-30 for the geometry (PubMed; abstracts read):
 | mlcochova2005 | Mlčochová H, Tintěra J, Porod V, et al. Magnetic resonance angiography of pulmonary veins: implications for catheter ablation of atrial fibrillation. Pacing Clin Electrophysiol 2005;28(10):1073–1080. DOI 10.1111/j.1540-8159.2005.00228.x, PMID 16221266 | Vein opening size |
 | mansour2004 | Mansour M, Holmvang G, Sosnovik D, et al. Assessment of pulmonary vein anatomic variability by magnetic resonance imaging: implications for catheter ablation techniques for atrial fibrillation. J Cardiovasc Electrophysiol 2004;15(4):387–393. DOI 10.1046/j.1540-8167.2004.03515.x, PMID 15089984 | Vein positions |
 
-Still `TODO(source)`: the body's left-right to superior-inferior ratio, the mitral opening, the appendage
+Added 2026-12-01 for the view names (public patents; text read on the USPTO site):
+
+| Key | Source | Used for |
+| --- | --- | --- |
+| us6049732 | US patent 6,049,732, "Electrophysiological interface system for use with multiple electrode catheters" | AP, RAO and LAO defined by detector position; frequently used angles |
+| us6625482 | US patent 6,625,482, "Graphical user interface for use with multiple electrode catheters" | Angle as a suffix (RAO30); virtual views |
+
+Still `TODO(source)`: the cranial and caudal naming, the body's left-right to superior-inferior ratio, the mitral opening, the appendage
 bump and the veins' distance from the posterior pole.
 
 ## 10. Questions for the author, with the defaults taken on 2026-11-30
