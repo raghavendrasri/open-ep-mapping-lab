@@ -656,9 +656,13 @@ $epml-isochrone: linear-gradient(90deg, #b2182b, #d6452e, #ee8a2f, #e9c341, #79b
   gap: 0.5rem;
 }
 
-.epml-feedback-github {
-  margin-right: auto;
-  font-size: 0.85rem;
+.epml-feedback-reply {
+  margin-top: 0.75rem;
+}
+
+.epml-feedback-optional {
+  font-weight: 400;
+  color: var(--bs-secondary-color);
 }
 
 @media print {
