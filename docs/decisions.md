@@ -16,6 +16,9 @@ Non-trivial choices, newest first. Each entry: date, decision, why, and how to u
   the template and to `tests/test_blog.py`.
 - **Blog page:** the intro now matches the author's plan: kept intentionally non-technical, with a source
   for every factual claim and no clinical advice.
+- **Byline (later the same day, at the author's request):** the post carries the author's name, Raghavendra
+  Srinivasa Naidu (as on the author's commits), as a literal so citation tools keep it whole. The post
+  template now fills in the same name. Course pages keep the group author.
 
 ## 2026-12-01 · Feedback by email instead of GitHub
 
