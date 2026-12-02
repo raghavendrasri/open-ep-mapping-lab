@@ -1,5 +1,7 @@
-# Cloudflare Worker that turns the site's Feedback form into GitHub issues.
-# Deploy steps: README.md in this folder. Secrets (never committed): GITHUB_TOKEN, TURNSTILE_SECRET.
+# Cloudflare Worker that delivers the site's Feedback form: by email to the course author (the default), or as a
+# GitHub issue if no email binding is set up. Deploy steps: README.md in this folder.
+# Secrets (never committed; `npx wrangler secret put NAME`): TURNSTILE_SECRET, FEEDBACK_TO (your verified
+# feedback address), and GITHUB_TOKEN only for the GitHub route.
 # tests/test_feedback.py checks that these values agree with _variables.yml.
 name = "epml-feedback"
 main = "src/index.js"
@@ -14,4 +16,11 @@ routes = [
 SITE_URL = "https://openepengineering.org/"
 ALLOWED_ORIGINS = "https://openepengineering.org"
 EXPECTED_HOSTNAME = "openepengineering.org"
+FEEDBACK_FROM = "feedback@openepengineering.org"
 GITHUB_REPO = "raghavendrasri/open-ep-mapping-lab"
+
+# Email through Cloudflare Email Routing. Without a restriction on recipients, the binding can still only send to
+# addresses verified in your Cloudflare account, and the Worker sends only to FEEDBACK_TO.
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["feedback@openepengineering.org"]

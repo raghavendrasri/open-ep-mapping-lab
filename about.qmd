@@ -88,8 +88,9 @@ licensed MIT. Datasets keep their original licenses, self-hosted IBM Plex fonts 
 and the project logo is reserved to identify Open EP Mapping Lab.
 
 Found an error or have a suggestion? Use the **Feedback** button at the bottom right of any page, or open an
-issue in the [course repository]({{< var repo.url >}}/issues). Feedback is posted publicly as a GitHub issue,
-together with the page's address and, if you choose, the text you selected. The form does not collect your name,
-email or IP address, so please don't include personal or patient information. It uses Cloudflare Turnstile to keep
-out spam bots, loaded only when you open the form. When automatic sending is not available, the button opens a
-prefilled issue on GitHub instead, which you post with your own GitHub account.
+issue in the [course repository]({{< var repo.url >}}/issues). The form emails your feedback privately to the
+course author, together with the page's address and, if you choose, the text you selected. You need no account.
+The form does not collect your name or IP address. You may add your email address if you would like a reply; it is
+used only for that. Please don't include patient information. The form uses Cloudflare Turnstile to keep out spam
+bots, loaded only when you open the form. When email sending is not available, the button opens a prefilled issue on
+GitHub instead, which you post publicly with your own GitHub account; the form says which route it will use.

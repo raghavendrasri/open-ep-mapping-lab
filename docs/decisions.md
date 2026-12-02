@@ -2,6 +2,35 @@
 
 Non-trivial choices, newest first. Each entry: date, decision, why, and how to undo it.
 
+## 2026-12-01 · Feedback by email instead of GitHub
+
+- **Decision (author):** feedback should reach the author by email; readers should not need GitHub.
+  Choices made by the author:
+  - deliver through our Cloudflare Worker, not a form service or a plain email link;
+  - add an optional reply-address field;
+  - keep the prefilled-GitHub route only until the Worker is set up;
+  - the domain receives no other email, so Email Routing can be turned on for the apex.
+- **Worker** (`services/feedback-worker`):
+  - Emails a plain-text message through Cloudflare Email Routing. The `send_email` binding `EMAIL` may only
+    send from `feedback@openepengineering.org`.
+  - The recipient is the secret `FEEDBACK_TO`, a verified address, kept out of the repository and the site.
+    Cloudflare documents sending to verified destination addresses as free on all plans.
+  - The reader's optional address is checked strictly and becomes only the Reply-To. The subject holds no
+    reader text.
+  - The GitHub-issue route stays as an option. It is used only when no email binding is set up, and it never
+    includes the reader's address.
+- **Form** (`assets/feedback.html`):
+  - On the email route it shows the reply field and a privacy note, and on failure asks the reader to try
+    again. It no longer links to GitHub.
+  - Without a relay it still opens a prefilled GitHub issue, with no reply field, because issues are public.
+- **About page:** describes both routes. Setup steps are in the Worker's README.
+- **Tests:**
+  - Worker (Node): the email route, Reply-To only, bad addresses refused, email failure, email wins over
+    GitHub, and GitHub never shows the address.
+  - Browser: the reply field, no GitHub on the email route, and the address check.
+- **Undo:** remove the `[[send_email]]` binding and the `FEEDBACK_*` settings; the Worker falls back to
+  GitHub issues.
+
 ## 2026-11-27 · Search visibility fixes for openepengineering.org
 
 - **Sitemap canonical alignment and git-accurate `lastmod`:** Quarto wrote `/index.html`,

@@ -1,5 +1,6 @@
-<!-- Open EP Mapping Lab: Feedback button and form (docs/decisions.md, 2026-11-25). Included after the body of every
-     page by _quarto.yml. Styles: "Feedback button and form" in assets/theme.scss. Relay: services/feedback-worker. -->
+<!-- Open EP Mapping Lab: Feedback button and form (docs/decisions.md, 2026-11-25 and 2026-12-01). Included after the
+     body of every page by _quarto.yml. Styles: "Feedback button and form" in assets/theme.scss.
+     Relay: services/feedback-worker, which emails the feedback to the course author. -->
 <button type="button" id="epml-feedback-open" class="epml-feedback-button" aria-haspopup="dialog" aria-label="Feedback on this page" hidden>
   <i class="bi bi-chat-square-text" aria-hidden="true"></i><span class="epml-feedback-button-text">Feedback</span>
 </button>
@@ -29,6 +30,12 @@
       aria-describedby="epml-feedback-public"
       placeholder="What is wrong, unclear or missing? If you know a source, please name it."></textarea>
 
+    <div class="epml-feedback-reply" data-reply-box hidden>
+      <label class="form-label" for="epml-feedback-email">Your email <span class="epml-feedback-optional">(optional, only if you'd like a reply)</span></label>
+      <input class="form-control" type="email" id="epml-feedback-email" name="email" maxlength="254" autocomplete="email"
+        inputmode="email" spellcheck="false" aria-describedby="epml-feedback-public">
+    </div>
+
     <!-- Hidden from people; spam bots tend to fill it in. -->
     <div class="epml-feedback-hp" aria-hidden="true">
       <label for="epml-feedback-website">Leave this field empty</label>
@@ -38,14 +45,13 @@
     <div class="epml-feedback-turnstile" data-turnstile></div>
 
     <p class="epml-feedback-note" id="epml-feedback-public">
-      <i class="bi bi-globe2" aria-hidden="true"></i>
-      Your feedback is posted publicly as a GitHub issue, with this page's address. Please don't include personal or
-      patient information. <span data-mode-note></span>
+      <i class="bi bi-globe2" aria-hidden="true" data-note-icon></i>
+      <span data-note-text>Your feedback is posted publicly as a GitHub issue, with this page's address. Please don't
+      include personal or patient information. You'll finish on GitHub, with your GitHub account.</span>
     </p>
     <p class="epml-feedback-status" data-status role="status" aria-live="polite"></p>
 
     <div class="epml-feedback-actions">
-      <a class="epml-feedback-github" data-github-link href="#" target="_blank" rel="noopener" hidden>Use GitHub instead</a>
       <button type="button" class="btn btn-outline-secondary" data-close data-cancel>Cancel</button>
       <button type="submit" class="btn btn-primary" data-submit>Send feedback</button>
     </div>
@@ -57,9 +63,10 @@
   "use strict";
 
   // Public settings. With `endpoint` empty, sending opens a prefilled issue on GitHub, which the reader submits
-  // with their own GitHub account. After deploying services/feedback-worker (see its README), set `endpoint` and
-  // `turnstileSiteKey`; neither is secret. tests/test_feedback.py checks these values, and that `repo` matches
-  // repo.url in _variables.yml.
+  // with their own GitHub account: the temporary route until the relay is set up. After deploying
+  // services/feedback-worker (see its README), set `endpoint` and `turnstileSiteKey`; neither is secret. From then
+  // on the feedback is emailed to the course author and the form never sends anyone to GitHub.
+  // tests/test_feedback.py checks these values, and that `repo` matches repo.url in _variables.yml.
   var FEEDBACK = {
     repo: "https://github.com/raghavendrasri/open-ep-mapping-lab",
     endpoint: "",
@@ -88,7 +95,8 @@
   var includeSelection = form.elements.includeSelection;
   var status = dialog.querySelector("[data-status]");
   var submit = dialog.querySelector("[data-submit]");
-  var githubLink = dialog.querySelector("[data-github-link]");
+  var email = form.elements.email;
+  var replyBox = dialog.querySelector("[data-reply-box]");
   var selectionBox = dialog.querySelector("[data-selection-box]");
   var selectionQuote = dialog.querySelector("[data-selection]");
   var turnstileBox = dialog.querySelector("[data-turnstile]");
@@ -106,10 +114,15 @@
     kind.appendChild(option);
   });
   submit.textContent = automatic ? "Send feedback" : "Continue on GitHub";
-  githubLink.hidden = !automatic;
-  dialog.querySelector("[data-mode-note]").textContent = automatic
-    ? "No account needed."
-    : "You'll finish on GitHub, with your GitHub account.";
+  // The reply field only exists on the email route: a GitHub issue is public, so it must never carry an address.
+  replyBox.hidden = !automatic;
+  email.disabled = !automatic;
+  if (automatic) {
+    dialog.querySelector("[data-note-icon]").className = "bi bi-envelope";
+    dialog.querySelector("[data-note-text]").textContent =
+      "Your feedback is emailed privately to the course author, with this page's address. No account is needed. " +
+      "Your email, if you give it, is used only to reply. Please don't include patient information.";
+  }
   openButton.hidden = false;
 
   function page() {
@@ -130,7 +143,7 @@
     return selected && includeSelection.checked ? selected : "";
   }
 
-  // A prefilled "new issue" page on GitHub: used when the relay is off, or as a fallback when sending fails.
+  // A prefilled "new issue" page on GitHub: used only while the relay is not set up.
   // No `labels` parameter: the GitHub mobile app fails on it. .github/workflows/label-feedback.yml labels the issue.
   function issueUrl() {
     var p = page();
@@ -173,7 +186,7 @@
     script.async = true;
     script.onerror = function () {
       scriptRequested = false;
-      setStatus("The spam check could not load, so the form can't send right now.", "error", issueUrl(), "Send it on GitHub instead.");
+      setStatus("The spam check could not load, so the form can't send right now. Please try again later.", "error");
     };
     document.head.appendChild(script);
   }
@@ -200,7 +213,6 @@
     includeSelection.checked = true;
     setStatus("");
     cancel.textContent = "Cancel";
-    githubLink.href = issueUrl();
     dialog.showModal();
     message.focus();
     if (automatic) loadTurnstile();
@@ -222,7 +234,6 @@
     selected = "";
     openButton.focus();
   });
-  form.addEventListener("input", function () { githubLink.href = issueUrl(); });
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -237,6 +248,12 @@
       setStatus("GitHub opened in a new tab. Check the text there and create the issue.", "done");
       return;
     }
+    var reply = email.value.trim();
+    if (reply && !email.checkValidity()) {
+      setStatus("Please check your email address, or leave it empty.", "error");
+      email.focus();
+      return;
+    }
     if (!token) {
       setStatus("Please wait a moment for the spam check to finish, then send again.", "error");
       return;
@@ -248,6 +265,7 @@
       page: p.url,
       pageTitle: p.title,
       selection: selectionToSend(),
+      email: reply,
       token: token,
       website: form.elements.website.value
     };
@@ -260,19 +278,20 @@
     })
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
-          if (res.ok && data.url) {
+          if (res.ok && data.ok) {
             form.reset();
             selected = "";
             selectionBox.hidden = true;
-            setStatus("Thank you. Your feedback is now issue #" + data.number + " on GitHub.", "done", data.url, "View it");
+            setStatus(reply ? "Thank you, your feedback was sent. A reply, if any, will come to the address you gave."
+                            : "Thank you, your feedback was sent.", "done");
             cancel.textContent = "Close";
           } else {
-            setStatus("Sorry, your feedback didn't send (" + (data.error || res.status) + ").", "error", issueUrl(), "Send it on GitHub instead.");
+            setStatus("Sorry, your feedback didn't send (" + (data.error || res.status) + "). Please try again in a few minutes.", "error");
           }
         });
       })
       .catch(function () {
-        setStatus("Sorry, your feedback didn't send: the connection failed.", "error", issueUrl(), "Send it on GitHub instead.");
+        setStatus("Sorry, your feedback didn't send: the connection failed. Please try again in a few minutes.", "error");
       })
       .then(function () {
         submit.disabled = false;

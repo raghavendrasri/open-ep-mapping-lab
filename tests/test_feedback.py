@@ -1,7 +1,8 @@
-"""Feedback button, form and relay (docs/decisions.md, 2026-11-25).
+"""Feedback button, form and relay (docs/decisions.md, 2026-11-25 and 2026-12-01).
 
-The form (assets/feedback.html) is on every page. Without a relay it opens a prefilled issue on GitHub; with the
-Cloudflare Worker in services/feedback-worker it creates the issue directly. These tests check the settings, run the
+The form (assets/feedback.html) is on every page. Without a relay it opens a prefilled issue on GitHub (the temporary
+route until the relay is set up); with the Cloudflare Worker in services/feedback-worker it emails the feedback
+privately to the course author, with an optional reply address, and never sends the reader to GitHub. These tests check the settings, run the
 Worker's own tests in Node, and drive the form in Chromium with every outside call intercepted, so CI stays offline.
 """
 import functools
@@ -63,7 +64,10 @@ def test_worker_settings_agree_with_variables():
     assert v["ALLOWED_ORIGINS"] == site.rstrip("/")
     assert v["EXPECTED_HOSTNAME"] == urlparse(site).hostname
     assert f"https://github.com/{v['GITHUB_REPO']}" == repo
-    assert not {"GITHUB_TOKEN", "TURNSTILE_SECRET"} & set(v), "secrets belong in `wrangler secret put`, not here"
+    assert not {"GITHUB_TOKEN", "TURNSTILE_SECRET", "FEEDBACK_TO"} & set(v), "secrets belong in `wrangler secret put`"
+    # Email route: sent from the site's own domain, through a binding that may only use that sender.
+    assert v["FEEDBACK_FROM"].split("@")[1] == urlparse(site).hostname
+    assert cfg["send_email"] == [{"name": "EMAIL", "allowed_sender_addresses": [v["FEEDBACK_FROM"]]}]
     endpoint = form_settings()["endpoint"]
     if endpoint:
         domains = [r["pattern"] for r in cfg["routes"] if r.get("custom_domain")]
@@ -154,6 +158,9 @@ def test_form_without_relay_opens_a_prefilled_github_issue(site, browser):
     assert page.locator("[data-selection]").inner_text() == CLAIM
     assert page.locator("[data-submit]").inner_text() == "Continue on GitHub"
     assert page.evaluate("document.activeElement.id") == "epml-feedback-message"
+    # A GitHub issue is public, so this route has no reply-address field.
+    assert page.locator("[data-reply-box]").is_hidden() and page.locator("#epml-feedback-email").is_disabled()
+    assert "posted publicly as a GitHub issue" in page.locator("[data-note-text]").inner_text()
 
     page.locator("[data-submit]").click()
     assert "at least 10 characters" in page.locator("[data-status]").inner_text()
@@ -217,45 +224,71 @@ def status_contains(page, text):
     page.wait_for_function("t => document.querySelector('[data-status]').textContent.includes(t)", arg=text)
 
 
-def test_form_with_relay_sends_the_feedback_and_shows_the_issue(site, browser):
+def test_form_with_relay_emails_the_feedback_without_github(site, browser):
     url = site(TEST_ENDPOINT, TEST_SITEKEY)
     page = browser.new_page()
-    posts = relay(page, [(201, {"ok": True, "url": "https://github.com/o/r/issues/9", "number": 9}),
-                         (502, {"error": "github-failed"})])
+    outside = []
+    page.on("request", lambda r: outside.append(r.url) if "github" in r.url else None)
+    posts = relay(page, [(201, {"ok": True, "delivered": "email"}),
+                         (502, {"error": "email-failed"})])
     page.goto(url)
     select_claim(page)
     page.locator("#epml-feedback-open").click()
     assert page.locator("[data-submit]").inner_text() == "Send feedback"
     page.wait_for_function("document.querySelector('[data-turnstile]').textContent.includes('stub')")
-    assert page.locator("[data-github-link]").is_visible()
+    assert page.locator("[data-reply-box]").is_visible()
+    assert "emailed privately" in page.locator("[data-note-text]").inner_text()
+    assert "GitHub" not in page.locator("#epml-feedback").inner_text()
 
     page.fill("#epml-feedback-message", "Figure 2 shows 2 mm but the text says 4 mm.")
+    page.fill("#epml-feedback-email", "reader@uni.example.edu")
     page.locator("[data-submit]").click()
-    status_contains(page, "issue #9")
+    status_contains(page, "Thank you")
     assert posts[0] == {
         "kind": "error",
         "message": "Figure 2 shows 2 mm but the text says 4 mm.",
         "page": url,
         "pageTitle": PAGE_TITLE,
         "selection": CLAIM,
+        "email": "reader@uni.example.edu",
         "token": "XXXX.DUMMY.TOKEN.XXXX",
         "website": "",
     }
-    assert page.locator("[data-status] a").get_attribute("href") == "https://github.com/o/r/issues/9"
+    assert "address you gave" in page.locator("[data-status]").inner_text()
+    assert page.locator("[data-status] a").count() == 0
     assert page.input_value("#epml-feedback-message") == ""  # cleared after sending
+    assert page.input_value("#epml-feedback-email") == ""
     assert page.locator("[data-selection-box]").is_hidden()
     assert page.locator("[data-cancel]").inner_text() == "Close"
     assert page.evaluate("window.__resets") == 1  # each spam-check token is used once
 
-    # A failure keeps the reader's text and offers GitHub instead.
+    # A failure keeps the reader's text and asks them to try again; it never sends them to GitHub.
     page.fill("#epml-feedback-message", "Second message, which the relay will fail to send.")
     page.wait_for_function("window.__resets === 1")
     page.wait_for_timeout(50)  # the stub hands out the next token
     page.locator("[data-submit]").click()
     status_contains(page, "didn't send")
-    assert posts[1]["token"] == "TOKEN-2" and posts[1]["selection"] == ""
+    assert "try again" in page.locator("[data-status]").inner_text()
+    assert posts[1]["token"] == "TOKEN-2" and posts[1]["selection"] == "" and posts[1]["email"] == ""
     assert page.input_value("#epml-feedback-message") == "Second message, which the relay will fail to send."
-    assert page.locator("[data-status] a").get_attribute("href").startswith(VARS["repo"]["url"] + "/issues/new?")
+    assert page.locator("[data-status] a").count() == 0
+    assert outside == [], f"the email route reached GitHub: {outside}"
+    page.close()
+
+
+def test_form_checks_the_reply_address_before_sending(site, browser):
+    url = site(TEST_ENDPOINT, TEST_SITEKEY)
+    page = browser.new_page()
+    posts = relay(page, [(201, {"ok": True, "delivered": "email"})])
+    page.goto(url)
+    page.locator("#epml-feedback-open").click()
+    page.wait_for_function("document.querySelector('[data-turnstile]').textContent.includes('stub')")
+    page.fill("#epml-feedback-message", "A message with a mistyped reply address.")
+    page.fill("#epml-feedback-email", "reader at uni")
+    page.locator("[data-submit]").click()
+    status_contains(page, "check your email address")
+    assert posts == []
+    assert page.evaluate("document.activeElement.id") == "epml-feedback-email"
     page.close()
 
 
