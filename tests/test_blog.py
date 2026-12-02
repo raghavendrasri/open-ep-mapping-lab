@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CFG = yaml.safe_load((ROOT / "_quarto.yml").read_text())
 BLOG = ROOT / "blog"
 POSTS = sorted((BLOG / "posts").glob("*/index.qmd"))
-CATEGORIES = {"Concept", "Paper", "Behind the module", "Reader questions", "Course news"}
+CATEGORIES = {"Perspectives", "Concept", "Paper", "Behind the module", "Reader questions", "Course news"}
 
 
 def front(path):

@@ -1,6 +1,6 @@
 ---
 title: "Blog"
-description: "One post a month from Open EP Mapping Lab: a mapping idea explained, a paper walked through, and news on new modules"
+description: "One post a month: plain-language perspectives on learning, engineering and electrophysiology, ideas explained simply, and news on the course"
 toc: false
 # The list page is not cited and needs no byline; posts keep both (blog/_metadata.yml, assets/theme.scss).
 citation: false
@@ -19,8 +19,8 @@ listing:
   page-size: 10
 ---
 
-One post a month. Each takes a single idea from cardiac mapping and explains it properly, walks through an open
-paper, or shows how a new module was built. Posts follow the same rules as the course: sources for every claim, no
-clinical advice.
+One post a month, kept intentionally non-technical: perspectives on learning, engineering, technology and
+electrophysiology, ideas explained in plain language, and news on the course. Posts follow the same rules as the
+course: a source for every factual claim, and no clinical advice.
 
 [<i class="bi bi-rss" aria-hidden="true"></i> Subscribe with RSS](index.xml){.epml-rss} · Suggest a topic with the **Feedback** button.

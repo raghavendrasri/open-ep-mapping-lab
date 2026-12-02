@@ -2,6 +2,21 @@
 
 Non-trivial choices, newest first. Each entry: date, decision, why, and how to undo it.
 
+## 2026-12-01 · The blog's first post (the author's), and a Perspectives category
+
+- **Post:** "Has understanding become easier with AI?", written by the author, at
+  `blog/posts/2026-12-01-has-understanding-become-easier-with-ai/`.
+  - The text is the author's, unchanged except two small edits: "Submit Feedback button" became the
+    button's real label, **Feedback**, and Open Ultrasound Lab is linked.
+  - It opens with a quotation the author chose, attributed to Lou Holtz.
+  - The architect's quote keeps its original spelling ("realisable").
+- **Placeholder removed:** the post says it is the first, so the placeholder "Welcome to the blog"
+  (2026-11-28) is gone. Its address redirects to the new post (Quarto `aliases`).
+- **New category, Perspectives:** for non-technical posts on learning, engineering and EP. It is added to
+  the template and to `tests/test_blog.py`.
+- **Blog page:** the intro now matches the author's plan: kept intentionally non-technical, with a source
+  for every factual claim and no clinical advice.
+
 ## 2026-12-01 · Feedback by email instead of GitHub
 
 - **Decision (author):** feedback should reach the author by email; readers should not need GitHub.

@@ -1,0 +1,111 @@
+---
+title: "Has understanding become easier with AI?"
+description: "AI can explain almost anything in seconds. Has understanding become easier too? The first post: on learning, AI and the spirit behind this portal."
+date: 2026-12-01
+categories: [Perspectives]
+# This is the blog's first post. It replaced the placeholder welcome post of 2026-11-28; the old address redirects here.
+aliases:
+  - ../2026-11-28-welcome/index.html
+---
+
+> Ability is what you're capable of doing. Motivation determines what you do. Attitude determines how well you do it.
+>
+> — Lou Holtz, American football coach
+
+Hello friends!
+
+Welcome to this little corner of the internet, built for anyone who believes that learning never really stops.
+
+This open-source learning portal has been a long time in the making, and it is exciting to finally share its very
+first post.
+
+The spark came from a former colleague who built something similar in the field of ultrasound:
+[Open Ultrasound Lab](https://openultrasoundlab.org). Seeing an open platform encourage curiosity in a specialized
+field raised a simple question: Why not build something similar for the world of electrophysiology (EP)?
+
+This blog will stay intentionally non-technical. Not every conversation about engineering, technology, or medicine
+needs to begin with equations, algorithms, or code. Sometimes, a simple question or an interesting observation is
+enough to get us thinking.
+
+Here is one question worth sitting with lately: **Are we actually getting better at understanding things, or are we
+just getting better at finding answers?**
+
+## Information was never the same as knowledge
+
+About 15 years ago, right as relying on Google to find almost everything was becoming the norm, a software architect
+made an observation during a team discussion:
+
+> "Guys, information is free. But converting that information into knowledge, and eventually making it realisable as
+> part of a software product, is hard."
+
+That distinction still holds true. Back then, finding information on Google was only the beginning. You still had to
+read, connect the dots, experiment, make mistakes, and eventually understand enough to build something meaningful.
+
+Fast-forward to today. We don't always type our questions into a search bar anymore—many of us go straight to
+ChatGPT, Claude, or Copilot. The way we interact with information has changed dramatically. AI can explain a concept,
+generate code, analyze a problem, create an illustration, or even build an animation to help visualize an idea.
+
+That capability is genuinely exciting. Yet the core question remains: **Has understanding become easier too?**
+
+## Getting an answer is not the same as understanding it
+
+The honest answer is both yes and no.
+
+If understanding had suddenly become effortless, anyone could crack almost any algorithm problem in a software
+engineering interview simply by asking AI to explain it, generating a few animations, and walking into the room. We
+all know it isn't quite that simple.
+
+Even with AI, our brains still have to work to connect ideas, recognize patterns, and develop an intuition for
+something unfamiliar. An explanation can be generated in seconds; understanding it well enough to apply it
+independently is a different story.
+
+At the same time, it is easy to underestimate what AI brings to the table. Learners can now ask seemingly silly
+questions without feeling embarrassed. You can ask the same question ten different ways, or request an animation, a
+real-world analogy, or a simpler breakdown until something finally clicks.
+
+That is a wonderful opportunity for anyone who wants to learn. Perhaps the real advantage is not letting AI do all the
+thinking for us, but using it to make the process of learning more accessible, engaging, and enjoyable.
+
+## The spirit behind this portal
+
+As engineers, there is a particular satisfaction in taking something difficult to understand, breaking it down,
+building something around it, and finally seeing it work. Often, the reward isn't even in the final product—it is in
+the journey of figuring things out.
+
+That is the spirit behind this open-source learning portal for the electrophysiology domain. The goal is to create a
+space where we can explore concepts, connect ideas, and experiment with different ways of learning. Not everything
+needs to be a dense textbook chapter or a formal technical presentation. Sometimes, an interactive illustration or a
+plain-language explanation can make a complex concept much easier to grasp.
+
+## Learning comes with responsibility
+
+There is another side to this journey that cannot be ignored. Years of developing medical software applications bring
+a heightened awareness of the responsibility attached to this work.
+
+AI is changing software development at an extraordinary pace. Whether AI is used to write code, analyze data, or
+accelerate workflows, one truth remains unchanged: **a patient is still a patient.**
+
+The responsibility toward patient safety does not shrink because AI helped build the tool. If anything, the stakes
+around accountability are higher than ever. We can be excited about new technology, experiment with it, and embrace
+its possibilities—as long as we never lose sight of the human lives connected to healthcare software. That is why
+continuous, deep learning matters now more than ever.
+
+## Looking ahead
+
+There is no grand theory here on how everyone should learn, and certainly no claim to having all the answers. What
+drives this space is a genuine curiosity to explore, build, and share.
+
+Through these pages, future posts will bring different perspectives on learning, engineering, technology, and the EP
+domain. Some posts will break down concepts, some will share interesting observations, and others will simply
+document lessons learned while trying to untangle a tricky problem. Hopefully, this grows into more than a one-way
+blog—into a space where people question, contribute, experiment, and learn together.
+
+To kick things off, here is a question for you: **What is something you struggled to understand for a long time, but
+finally grasped when someone explained or showed it to you in a different way?**
+
+Your stories and feedback are always welcome—just use the **Feedback** button to share them. After all, learning
+doesn't stop; we just keep finding new ways to understand.
+
+Welcome to Keep Learning!
+
+[← All posts](../../index.qmd)
