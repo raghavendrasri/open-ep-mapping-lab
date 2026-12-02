@@ -7,7 +7,7 @@
 title: "Post title in sentence case"
 description: "One sentence for the post list, search results and link previews (60 to 160 characters)."
 date: YYYY-MM-DD
-# One of: Concept, Paper, Behind the module, Reader questions, Course news
+# One of: Perspectives, Concept, Paper, Behind the module, Reader questions, Course news
 categories: [Concept]
 draft: true
 ---
