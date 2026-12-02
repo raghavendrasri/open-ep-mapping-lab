@@ -2,6 +2,10 @@
 title: "Has understanding become easier with AI?"
 description: "AI can explain almost anything in seconds. Has understanding become easier too? The first post: on learning, AI and the spirit behind this portal."
 date: 2026-12-01
+# The post's own author, at the author's request (2026-12-01). A literal name, so citation tools keep it whole.
+author:
+  - name:
+      literal: "Raghavendra Srinivasa Naidu"
 categories: [Perspectives]
 # This is the blog's first post. It replaced the placeholder welcome post of 2026-11-28; the old address redirects here.
 aliases:

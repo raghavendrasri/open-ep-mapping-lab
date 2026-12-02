@@ -7,6 +7,10 @@
 title: "Post title in sentence case"
 description: "One sentence for the post list, search results and link previews (60 to 160 characters)."
 date: YYYY-MM-DD
+# Your name on the post; without it the byline is the group author, "Open EP Mapping Lab contributors".
+author:
+  - name:
+      literal: "Raghavendra Srinivasa Naidu"
 # One of: Perspectives, Concept, Paper, Behind the module, Reader questions, Course news
 categories: [Concept]
 draft: true
