@@ -170,6 +170,12 @@ generator; tests check that the browser matches it. Scar and slow zones are plac
 distance, so the layout does not depend on the solver. The zone sizes (10 and 12 mm) are game
 choices.
 
+**Line of block.** Triangles that cross or touch the cutting plane are blocked. The plane passes
+through a mesh vertex, so "touching" has to count: otherwise a rounding difference of about 1e-17
+between Python and the browser decides whether a triangle is blocked, and leaving the touching
+triangles open leaves a gap the wave slips through (stage 2, 2026-12-04). One vertex on the line is
+then unreached, which the map treats like scar.
+
 ## 5. Voltage scale and cutoff
 
 The model's bipolar amplitude is scaled so that normal tissue with random catheter orientation has a
@@ -210,14 +216,13 @@ the same map. This is needed for tests and for shared challenge results.
 
 ## 7. Tests (before the stage counts as done)
 
-- **Python** (`tests/test_m30_d1_data.py`):
-  - The mesh is a manifold with the expected openings.
-  - The stored truths equal a fresh solve.
-  - The files are within the size budget.
-  - Scar vertices have no activation.
-- **JS against Python** (Node, as in `tests/test_m24_demos.py`), on a small mesh: surface
-  distances, projection, IDW, plane-fit velocity, RMSE, fill distance, the 3D electrogram wrapper,
-  annotation and the far-field rule.
+- **Python** (`tests/test_m30_atrium.py`, stage 1): the mesh is a closed surface with the
+  expected openings, the cases follow their rules, and scar has no activation.
+- **JS against Python** (`tests/test_m30_engine.py`, stage 2, run with Node as in
+  `tests/test_m24_demos.py`): random numbers, the mesh and every case layout match exactly, and
+  activation times match within 0.3 ms; surface distances, projection, IDW, plane-fit velocity,
+  RMSE, fill distance, the voltage scale, the electrograms, the far-field rule, the position errors
+  and the challenge scoring.
 - **Playwright**, in headless Chromium with software WebGL:
   - The page loads without console errors and the canvas draws.
   - Auto-acquire with seed 1 followed by Reveal gives the RMSE that Python computes for the same
@@ -303,6 +308,8 @@ Defaults: (1) our own simplified atrium; (2) a home-page link and an entry in th
 
 1. Geometry and cases: the Python reference `epml/atrium.py` and its tests.
 2. Engine (`m30-common.js`, including the browser copy of the geometry and cases) and JS-against-Python
-   tests.
+   tests. *Done 2026-12-04, awaiting review:* the browser builds the mesh in about 45 ms and all
+   twelve test cases in about 0.2 s in Node; its activation times differ from Python's by at most
+   0.17 ms.
 3. 3D demo in m30, with accessibility and Playwright tests.
 4. The Sandbox page with challenges, and the home-page link.

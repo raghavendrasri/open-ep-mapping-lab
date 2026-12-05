@@ -237,7 +237,11 @@ def make_case(kind, seed, mesh=None, with_truth=True):
         for k, t in enumerate(F):
             sd = U[t] @ n
             m = U[t].sum(axis=0)
-            if sd.min() < 0 < sd.max() and _angle(m, cdir) < 0.55:
+            # A triangle is on the line if it crosses or touches the plane. The plane passes through the vertex at
+            # its center, whose signed distance is a rounding error of about 1e-17. Counting distances within 1e-9
+            # of zero as touching closes the line at that vertex and keeps Python and the browser from rounding it
+            # to opposite signs.
+            if sd.min() < 1e-9 and sd.max() > -1e-9 and _angle(m, cdir) < 0.55:
                 zone_tri[k] = True
                 zone_vert[t] = True
         speed[zone_tri] = 0.0

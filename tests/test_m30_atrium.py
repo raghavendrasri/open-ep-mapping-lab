@@ -130,9 +130,13 @@ def test_case_truth_behaves_as_described(mesh, kind):
             assert np.all(T >= uniform - 1e-9), "slowing a zone never makes activation earlier"
             assert np.max(T - uniform) > 3.0, "and it delays the tissue beyond it"
         if kind == "block":
-            assert np.all(c["speed"][c["zone_tri"]] == 0) and np.isfinite(T).all()
+            assert np.all(c["speed"][c["zone_tri"]] == 0)
+            # Like scar: vertices that touch a conducting triangle activate; only vertices inside the line do not.
+            live = np.zeros(len(X), bool)
+            live[F[c["speed"] > 0].ravel()] = True
+            assert np.all(np.isfinite(T[live])) and np.all(np.isinf(T[~live]))
             # Across the line, close neighbors activate far apart: the wave has to go around.
-            on = np.where(c["zone_vert"])[0]
+            on = [v for v in np.where(c["zone_vert"])[0] if np.isfinite(T[v])]
             lag = max(abs(T[a] - T[b]) for a in on for b in on if np.linalg.norm(X[a] - X[b]) < 2.0)
             assert lag > 10.0
 

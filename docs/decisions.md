@@ -2,6 +2,23 @@
 
 Non-trivial choices, newest first. Each entry: date, decision, why, and how to undo it.
 
+## 2026-12-04 · Mapping sandbox, stage 2: the browser engine
+
+- **One engine file, no page code:** `demos/m30-common.js` builds the atrium and the cases from a
+  kind and a seed, acquires points, builds the maps and scores the challenges. It reuses the m22
+  electrogram and m23 voltage code instead of copying it. Stage 3 adds the 3D view on top.
+- **Matches the Python reference:** same random numbers, same mesh, same case layouts;
+  activation times within 0.17 ms (both use the same triangle update, ordered differently).
+  `tests/test_m30_engine.py` checks this in Node.
+- **Line-of-block rule changed in both languages:** triangles that touch the cutting plane now
+  count as blocked. Before, a rounding tie at the plane (about 1e-17) made the browser and Python
+  disagree on one triangle, and excluding touching triangles left a gap the wave went through. The
+  stage 1 test now expects one unreached vertex on the line. Undo: restore the strict test
+  (`sd.min() < 0 < sd.max()`) and accept a tolerance in the layout comparison instead.
+- **Scar edges read normal voltage, by design:** a point just inside scar sees working tissue
+  within 1 mm, so its far-field reading stays high; deeper than 4 mm, every test point reads below
+  the 0.27 mV mark. The test checks this instead of "every scar point is low".
+
 ## 2026-12-01 · The blog's first post (the author's), and a Perspectives category
 
 - **Post:** "Has understanding become easier with AI?", written by the author, at
