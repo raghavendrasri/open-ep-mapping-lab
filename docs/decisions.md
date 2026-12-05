@@ -71,6 +71,21 @@ Non-trivial choices, newest first. Each entry: date, decision, why, and how to u
 - **Undo:** revert this commit; off-repo indexing steps (Google Search Console verification and
   sitemap submission, Bing Webmaster Tools, GitHub topics) are managed outside git.
 
+## 2026-11-29 · Mapping sandbox: m30-d1 in 3D, plus a Sandbox page (spec stage)
+
+- **Decision (author):** the "mapping sandbox" is m30's planned demo m30-d1, "Map it yourself". It is
+  not a new module, so the curriculum does not change.
+  - **3D from the start,** with three.js vendored in `vendor/`. This answers m30 outline question 3.
+  - **Two places:** inside m30, and on its own full-screen page linked from the home page.
+  - **A one-page spec first:** `docs/outlines/m30-sandbox-spec.md`. No code until it is approved.
+- **Sources found for the spec** (PubMed; abstracts read, full papers to read before use):
+  - Kapa et al. 2014 (DOI 10.1111/jce.12452): left atrial voltage cutoffs and point counts.
+  - Liang et al. 2017 (DOI 10.1111/jce.13151): dense-scar cutoff and point counts.
+  - These close two "still to source" items in the m30 outline.
+- **Open:** geometry, menu entry, challenge pass rules, voltage calibration and three.js
+  minification (spec §10).
+- **Undo:** delete the spec and this entry.
+
 ## 2026-11-28 · Site name once in every tab title
 
 - **Problem:** Quarto adds " – Open EP Mapping Lab" to every page's tab title. The home page's own title
