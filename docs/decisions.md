@@ -71,6 +71,27 @@ Non-trivial choices, newest first. Each entry: date, decision, why, and how to u
 - **Undo:** revert this commit; off-repo indexing steps (Google Search Console verification and
   sitemap submission, Bing Webmaster Tools, GitHub topics) are managed outside git.
 
+## 2026-11-30 · Mapping sandbox: go-ahead, defaults, and stage 1 (geometry and cases)
+
+- **Go-ahead (author):** after trying a private prototype page. The five spec questions take my
+  recommended defaults (spec §10); the author can change them at any stage review.
+- **From the prototype** (spec §0):
+  - cases are computed in the browser from a seed, with a Python reference to test against, instead
+    of a shipped data file;
+  - interpolation power p defaults to 3;
+  - the scar pass mark is 0.5 with a 60-point budget;
+  - breathing uses the m30 sine with A = half the 4.9 mm excursion.
+- **Stage 1:** `labs/python/epml/atrium.py` defines the simplified atrium and the four case kinds.
+  - Size from [taina2015]: volume 59.8 mL and diameter 30.4 mm, taken as anteroposterior.
+  - Vein openings from [mlcochova2005], with positions from [mansour2004] (interpretation to confirm).
+  - Openings are cut by physical radius, so their sizes hold on the ellipsoid.
+  - Zones are placed by straight-line distance, so layouts do not depend on the solver.
+  - Each case kind has its own random stream. The prototype seeded by the length of the kind's name,
+    so "scar" and "slow" gave the same layout.
+- **Tests:** `tests/test_m30_atrium.py`. Still `TODO(source)`: the left-right to superior-inferior
+  ratio, the mitral opening, the appendage bump and the veins' distance from the posterior pole.
+  These are not cited in course text yet, so they are not in `references.bib` yet.
+
 ## 2026-11-29 · Mapping sandbox: m30-d1 in 3D, plus a Sandbox page (spec stage)
 
 - **Decision (author):** the "mapping sandbox" is m30's planned demo m30-d1, "Map it yourself". It is
